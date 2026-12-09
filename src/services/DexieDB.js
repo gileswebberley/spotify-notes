@@ -14,106 +14,133 @@ db.version(2).stores({
   ratings: '++id, &[userId+trackId], rating',
 });
 
-export async function getNotesByUserId(userId) {
-  return db
-    .transaction('r', db.notes, async () => {
-      const userNotes = await db.notes.where('userId').equals(userId).toArray();
-      return userNotes ?? [];
-    })
-    .catch((e) => {
-      console.error(`Failed to get notes by userId ${userId}:`, e);
-      throw e;
-    });
-}
-
-export async function getUserNoteForTrack(userId, trackId) {
-  //this worked but I believe using a transaction does more work in the background like looking after aborting etc
-  // try {
-  //   const note = await db.notes.where({ userId, trackId }).first();
-  //   console.table('Fetched note:', note);
-  //   return note;
-  // } catch (e) {
-  //   console.error(`Failed to get note for track id ${trackId}:`, e);
-  //   throw e;
-  // }
-  return db
-    .transaction('r', db.notes, async () => {
-      const note = await db.notes.where({ userId, trackId }).first();
-      return note ?? null;
-    })
-    .catch((e) => {
-      console.error(`Failed to get note for track id ${trackId}:`, e);
-      throw e;
-    });
-}
-
-export async function deleteNoteForTrack(userId, trackId) {
-  return db
-    .transaction('rw', db.notes, async () => {
-      const note = await getUserNoteForTrack(userId, trackId);
-      if (note) {
-        await db.notes.delete(note.id);
-        return true;
-      } else {
-        return false;
-      }
-    })
-    .catch((e) => {
-      console.error(
-        `Failed to delete note for track id ${trackId} and user id ${userId}:`,
-        e,
-      );
-      throw e;
-    });
-}
-
-export async function deleteAllNotesForUser(userId) {
-  return db
-    .transaction('rw', db.notes, async () => {
-      const numDeleted = await db.notes.where('userId').equals(userId).delete();
-      return numDeleted;
-    })
-    .catch((e) => {
-      console.error(`Failed to delete all notes for user id ${userId}:`, e);
-      throw e;
-    });
-}
-
-//rather than have a separate update and add function I'll just have one which does either depending on whether a note already exists for that userId and trackId
-export async function saveNoteForTrack(userId, trackId, noteContent) {
-  return db
-    .transaction('rw', db.notes, async () => {
-      const existingNote = await getUserNoteForTrack(userId, trackId);
-      if (existingNote) {
-        console.log('UPDATING EXISTING NOTE');
-        existingNote.content = noteContent;
-        existingNote.updatedAt = new Date();
-        await db.notes.put(existingNote);
-        return existingNote;
-      } else {
-        console.log('CREATING NEW NOTE');
-        const newNote = {
-          userId,
-          trackId,
-          content: noteContent,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        };
-        const id = await db.notes.add(newNote);
-        newNote.id = id;
-        return newNote;
-      }
-    })
-    .catch((e) => {
-      console.error(
-        `Failed to save note for track id ${trackId} and user id ${userId}:`,
-        e,
-      );
-      throw e;
-    });
-}
-
 //I want to add a rating system for tracks but I was about to add it to the note functionality and thought "no, rating is a system of it's own"
-//We'll consider a zero rating as un-rated so if the setRating is called with a 0 value we'll delete the entry I think.
+//We'll consider a zero rating as un-rated so if the setRating is called with a 0 value we'll delete the entry I think. Rather than rewrite all of this functionality I'm going to create a factory that produces named exports based on the store name by using the db.table(tableName) in place of any references to db.notes etc...wish me luck
+
+//storeName = 'notes' or 'ratings'
+//valueName = 'content' or 'rating'
+function createTrackStoreFunctions(storeName, valueName) {
+  //because the stores are set up (with the db.version(2).stores({})) we can safely just get the table refererence once at the top level
+  const table = db.table(storeName);
+
+  const getAllByUserId = async (userId) => {
+    return db
+      .transaction('r', table, async () => {
+        const items = await table.where('userId').equals(userId).toArray();
+        return items ?? [];
+      })
+      .catch((e) => {
+        console.error(`Failed to get ${storeName} by userId ${userId}:`, e);
+        throw e;
+      });
+  };
+
+  const getUserItemForTrack = async (userId, trackId) => {
+    return db
+      .transaction('r', table, async () => {
+        const item = await table.where({ userId, trackId }).first();
+        return item ?? null;
+      })
+      .catch((e) => {
+        console.error(`Failed to get ${storeName} for track id ${trackId}:`, e);
+        throw e;
+      });
+  };
+
+  const deleteItemForTrack = async (userId, trackId) => {
+    return db
+      .transaction('rw', table, async () => {
+        const item = await getUserItemForTrack(userId, trackId);
+        if (item) {
+          await table.delete(item.id);
+          return true;
+        } else {
+          return false;
+        }
+      })
+      .catch((e) => {
+        console.error(
+          `Failed to delete ${storeName} for track id ${trackId} and user id ${userId}:`,
+          e,
+        );
+        throw e;
+      });
+  };
+
+  const deleteAllItemsForUser = async (userId) => {
+    return db
+      .transaction('rw', table, async () => {
+        const numDeleted = await table.where('userId').equals(userId).delete();
+        return numDeleted;
+      })
+      .catch((e) => {
+        console.error(
+          `Failed to delete all ${storeName} for user id ${userId}:`,
+          e,
+        );
+        throw e;
+      });
+  };
+
+  const saveItemForTrack = async (userId, trackId, value) => {
+    return db
+      .transaction('rw', db.notes, async () => {
+        const existingItem = await getUserItemForTrack(userId, trackId);
+        if (existingItem) {
+          console.log('UPDATING EXISTING ITEM');
+          existingItem[valueName] = value;
+          existingItem.updatedAt = new Date();
+          await db.notes.put(existingItem);
+          return existingItem;
+        } else {
+          console.log('CREATING NEW ITEM');
+          const newItem = {
+            userId,
+            trackId,
+            [valueName]: value,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          };
+          const id = await db.notes.add(newItem);
+          newItem.id = id;
+          return newItem;
+        }
+      })
+      .catch((e) => {
+        console.error(
+          `Failed to save ${storeName} for track id ${trackId} and user id ${userId}:`,
+          e,
+        );
+        throw e;
+      });
+  };
+
+  //return all of the factory methods so they can be named as logical named exports
+  return {
+    getAllByUserId,
+    getUserItemForTrack,
+    deleteItemForTrack,
+    deleteAllItemsForUser,
+    saveItemForTrack,
+  };
+}
+
+//export the Notes functions
+export const {
+  getAllByUserId: getNotesByUserId,
+  getUserItemForTrack: getUserNoteForTrack,
+  deleteItemForTrack: deleteNoteForTrack,
+  deleteAllItemsForUser: deleteAllNotesForUser,
+  saveItemForTrack: saveNoteForTrack,
+} = createTrackStoreFunctions('notes', 'content');
+
+//and the new Ratings functions
+export const {
+  getAllByUserId: getRatingsByUserId,
+  getUserItemForTrack: getUserRatingForTrack,
+  deleteItemForTrack: deleteRatingForTrack,
+  deleteAllItemsForUser: deleteAllRatingsForUser,
+  saveItemForTrack: saveRatingForTrack,
+} = createTrackStoreFunctions('ratings', 'rating');
 
 export default db;
