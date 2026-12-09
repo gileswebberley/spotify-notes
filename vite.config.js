@@ -89,7 +89,7 @@ export default defineConfig(({ mode }) => ({
           },
         ],
       },
-      devOptions: { enabled: false }, // doesn't seem to work properly with sw.js and offline etc so having to build and preview instead
+      devOptions: { enabled: false }, // doesn't seem to work properly with sw.js and offline etc so having to build and preview instead. This is because of the Service Worker that is created and registered (the sw.js) and although I believe this being set to true should handle re-registering it just doesn't seem to have the correct affect. Quick fix is to use Dev-Tools > Application > Service Workers and click Unregister and check the Update on Reload option. SHould make npm run dev work as hoped for general development
     }),
     // Only run eslint in development
     mode === 'development' && eslint(),
