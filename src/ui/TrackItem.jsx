@@ -58,6 +58,7 @@ const TrackItem = forwardRef(({ item }, ref) => {
           {/* <NoteUI trackId={id} addedAt={added_at} /> now using NoteUIContext instead */}
           <NoteUI />
         </div>
+        {/* <div className="col-title">RATING</div> */}
       </div>
       <NotesRow />
     </>

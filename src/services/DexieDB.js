@@ -7,6 +7,13 @@ db.version(1).stores({
   notes: '++id, userId, trackId',
 });
 
+//I'm going to add a ratings system as well so for backwards compatibility I'll create a new version...I'm also going to add in the unique compound index so each track can only have one note/rating. If I index the rating as well then I could add sort-by-rating at a later date
+//Note that by having userId as the first part of the compound index apparently it will still work for the queries that only use userId (none of them only use trackId so we don't have to worry about that for now). The &[] is for making unique compound indexes, if you want multiple then simply remove the & prefix
+db.version(2).stores({
+  notes: '++id, &[userId+trackId]',
+  ratings: '++id, &[userId+trackId], rating',
+});
+
 export async function getNotesByUserId(userId) {
   return db
     .transaction('r', db.notes, async () => {
@@ -54,7 +61,7 @@ export async function deleteNoteForTrack(userId, trackId) {
     .catch((e) => {
       console.error(
         `Failed to delete note for track id ${trackId} and user id ${userId}:`,
-        e
+        e,
       );
       throw e;
     });
@@ -100,10 +107,13 @@ export async function saveNoteForTrack(userId, trackId, noteContent) {
     .catch((e) => {
       console.error(
         `Failed to save note for track id ${trackId} and user id ${userId}:`,
-        e
+        e,
       );
       throw e;
     });
 }
+
+//I want to add a rating system for tracks but I was about to add it to the note functionality and thought "no, rating is a system of it's own"
+//We'll consider a zero rating as un-rated so if the setRating is called with a 0 value we'll delete the entry I think.
 
 export default db;
