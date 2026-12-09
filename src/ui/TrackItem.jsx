@@ -16,7 +16,7 @@ const TrackItem = forwardRef(({ item }, ref) => {
   //Great, this works nicely
   const { status, fetchStatus, user, error } = useUser(added_by.id);
   const { display_name } = user ?? {};
-  // want to add styling when the note is showing so lifted the NoteUIContextProvider into the Playlist page and wrapped this in it
+  // want to add styling when the note is showing so lifted the NoteUIContextProvider into the Playlist page and wrapped this in it - NoteUI sets the showNote (Boolean) via the NoteUIContext
   const { showNote } = useNoteUIContext();
   return (
     // <NoteUIContextProvider trackId={id}>
