@@ -8,14 +8,16 @@ const RatingContext = createContext(null);
 function RatingContextProvider({ children, trackId }) {
   const { isLoadingUser, getUserId } = useUserContext();
   const [isAddingOrDeleting, setIsAddingOrDeleting] = useState(false);
-  let userId = null;
+  // let userId = null;
+  const currentUserId = !isLoadingUser ? getUserId() : null;
   //useLiveQuery is a hook provided by dexie-react-hooks which allows us to run a Dexie query and have the component re-render when the result changes
   const rating = useLiveQuery(async () => {
-    if (!isLoadingUser) {
-      userId = getUserId();
-      return await getRating(userId, trackId);
+    if (currentUserId && trackId) {
+      // const userId = getUserId();
+      return await getRating(currentUserId, trackId);
     }
-  }, [isLoadingUser, userId]);
+    return 0;
+  }, [currentUserId, trackId]);
 
   //simply extracted to keep useLiveQuery cleaner
   async function getRating(userId, trackId) {
@@ -23,7 +25,7 @@ function RatingContextProvider({ children, trackId }) {
       // console.log('live query is calling getUserNoteForTrack....');
       const rating = await getUserRatingForTrack(userId, trackId);
       // console.table('Fetched rating in live query:', rating);
-      return rating ?? 0;
+      return rating;
     } catch (e) {
       console.error(`Failed to get note for track id ${trackId}:`, e);
       throw e;

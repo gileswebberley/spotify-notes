@@ -8,7 +8,7 @@ As it is standalone we add a bit of inline styling but if not flexible we create
  * It's also good to externalise the state to some degree, here we will allow an onSetRating function to be passed in (check out the index page for usage)
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 
 //need to swat up on css as I've forgotten most of what I knew
@@ -41,9 +41,13 @@ export default function StarRating({
   onSetRating,
 }) {
   //state for the star click functionality
-  const [rating, setRating] = useState(currentRating);
+  const [rating, setRating] = useState(currentRating ?? 0);
   //state for the star mouse over functionality
   const [hoverRating, setHoverRating] = useState(0);
+
+  useEffect(() => {
+    setRating(currentRating ?? 0);
+  }, [currentRating]);
   //styling in here now because we've opened them up to the 'api'
   const containerStyling = {
     display: 'inline-flex',

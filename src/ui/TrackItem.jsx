@@ -8,6 +8,7 @@ import NotesRow from './NotesRow';
 import { useUser } from '../query-hooks/useUser';
 import { forwardRef } from 'react';
 import StarRating from './StarRating';
+import { useRatingContext } from '../contexts/RatingContext';
 
 //forwardRef for use with useIntersection for infinite scroll behaviour
 const TrackItem = forwardRef(({ item }, ref) => {
@@ -19,6 +20,7 @@ const TrackItem = forwardRef(({ item }, ref) => {
   const { display_name } = user ?? {};
   // want to add styling when the note is showing so lifted the NoteUIContextProvider into the Playlist page and wrapped this in it - NoteUI sets the showNote (Boolean) via the NoteUIContext
   const { showNote } = useNoteUIContext();
+  const { rating, handleSaveRating } = useRatingContext();
   return (
     // <NoteUIContextProvider trackId={id}>
     <>
@@ -32,9 +34,10 @@ const TrackItem = forwardRef(({ item }, ref) => {
             <br />
             <StarRating
               maxRating={10}
-              currentRating={0}
+              currentRating={rating?.rating}
               colour="#dddddd"
               size={10}
+              onSetRating={handleSaveRating}
             />
           </div>
         </div>

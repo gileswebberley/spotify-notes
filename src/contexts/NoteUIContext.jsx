@@ -18,14 +18,16 @@ function NoteUIContextProvider({
   const [showNote, setShowNote] = useState(false);
   const { isLoadingUser, getUserId } = useUserContext();
   const [isAddingOrDeleting, setIsAddingOrDeleting] = useState(false);
-  let userId = null;
+
+  const currentUserId = !isLoadingUser ? getUserId() : null;
   //useLiveQuery is a hook provided by dexie-react-hooks which allows us to run a Dexie query and have the component re-render when the result changes
   const note = useLiveQuery(async () => {
-    if (!isLoadingUser) {
-      userId = getUserId();
-      return await getNote(userId, trackId);
+    if (currentUserId && trackId) {
+      // userId = getUserId();
+      return await getNote(currentUserId, trackId);
     }
-  }, [isLoadingUser, userId]);
+    return null;
+  }, [currentUserId, trackId]);
 
   //simply extracted to keep useLiveQuery cleaner
   async function getNote(userId, trackId) {
@@ -109,7 +111,7 @@ function useNoteUIContext() {
   const context = useContext(NoteUIContext);
   if (!context) {
     throw new Error(
-      'useNoteUIContext must be used within a NoteUIContextProvider'
+      'useNoteUIContext must be used within a NoteUIContextProvider',
     );
   }
   return context;

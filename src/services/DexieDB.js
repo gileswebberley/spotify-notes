@@ -24,6 +24,7 @@ function createTrackStoreFunctions(storeName, valueName) {
   const table = db.table(storeName);
 
   const getAllByUserId = async (userId) => {
+    // const table = db.table(storeName);
     return db
       .transaction('r', table, async () => {
         const items = await table.where('userId').equals(userId).toArray();
@@ -36,6 +37,7 @@ function createTrackStoreFunctions(storeName, valueName) {
   };
 
   const getUserItemForTrack = async (userId, trackId) => {
+    // const table = db.table(storeName);
     return db
       .transaction('r', table, async () => {
         const item = await table.where({ userId, trackId }).first();
@@ -48,6 +50,7 @@ function createTrackStoreFunctions(storeName, valueName) {
   };
 
   const deleteItemForTrack = async (userId, trackId) => {
+    // const table = db.table(storeName);
     return db
       .transaction('rw', table, async () => {
         const item = await getUserItemForTrack(userId, trackId);
@@ -68,6 +71,7 @@ function createTrackStoreFunctions(storeName, valueName) {
   };
 
   const deleteAllItemsForUser = async (userId) => {
+    // const table = db.table(storeName);
     return db
       .transaction('rw', table, async () => {
         const numDeleted = await table.where('userId').equals(userId).delete();
@@ -83,14 +87,15 @@ function createTrackStoreFunctions(storeName, valueName) {
   };
 
   const saveItemForTrack = async (userId, trackId, value) => {
+    // const table = db.table(storeName);
     return db
-      .transaction('rw', db.notes, async () => {
+      .transaction('rw', table, async () => {
         const existingItem = await getUserItemForTrack(userId, trackId);
         if (existingItem) {
           console.log('UPDATING EXISTING ITEM');
           existingItem[valueName] = value;
           existingItem.updatedAt = new Date();
-          await db.notes.put(existingItem);
+          await table.put(existingItem);
           return existingItem;
         } else {
           console.log('CREATING NEW ITEM');
@@ -101,7 +106,7 @@ function createTrackStoreFunctions(storeName, valueName) {
             createdAt: new Date(),
             updatedAt: new Date(),
           };
-          const id = await db.notes.add(newItem);
+          const id = await table.add(newItem);
           newItem.id = id;
           return newItem;
         }

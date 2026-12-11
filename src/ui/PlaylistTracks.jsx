@@ -6,6 +6,7 @@ import TrackItem from '../ui/TrackItem';
 import { FaEllipsis } from 'react-icons/fa6';
 import Spinner from '../ui/Spinner';
 import { NoteUIContextProvider } from '../contexts/NoteUIContext';
+import { RatingContextProvider } from '../contexts/RatingContext';
 
 function PlaylistTracks({ initialTracks, playlistId }) {
   // When I came back to work on this I realised that my loader was wrong and should throw an error rather than passing back {playlist: null, playlistId} because that leaves this whole page in a broken state!! With this change I think I can remove the isLoading check of playlist as the loader will always resolve the valid playlist object, redirect to AUTH, or throw an error to the Error component
@@ -63,12 +64,17 @@ function PlaylistTracks({ initialTracks, playlistId }) {
           if (infiniteScrollElementIndex === index) {
             return (
               <NoteUIContextProvider key={item.item.id} trackId={item.item.id}>
-                <TrackItem
-                  index={index}
-                  ref={intersectionTargetRef}
-                  // key={item.item.id}
-                  item={item}
-                />
+                <RatingContextProvider
+                  key={item.item.id}
+                  trackId={item.item.id}
+                >
+                  <TrackItem
+                    index={index}
+                    ref={intersectionTargetRef}
+                    // key={item.item.id}
+                    item={item}
+                  />
+                </RatingContextProvider>
               </NoteUIContextProvider>
             );
           }
@@ -76,7 +82,9 @@ function PlaylistTracks({ initialTracks, playlistId }) {
           //   console.table(`item for playlist is: `, item);
           return (
             <NoteUIContextProvider key={item.item.id} trackId={item.item.id}>
-              <TrackItem index={index} item={item} />
+              <RatingContextProvider key={item.item.id} trackId={item.item.id}>
+                <TrackItem index={index} item={item} />
+              </RatingContextProvider>
             </NoteUIContextProvider>
           );
         })}
