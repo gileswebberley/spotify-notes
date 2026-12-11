@@ -7,9 +7,12 @@ function Landing() {
   const navigate = useNavigate();
   //now we've tried to make this a pwa I'm going to change the header according to network status and simply serve this as the navigateFallback in vite.config.js (or more to the point serve index.html whether online ot offline and block other routes when offline)
   const [networkAvailable, setNetworkAvailable] = useState(navigator.onLine);
-  const [isAlreadySignedIn, setIsAlreadySignedIn] = useState(
-    window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ?? false,
-  );
+  //This no longer needs to be a state
+  // const [isAlreadySignedIn, setIsAlreadySignedIn] = useState(
+  //   window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ?? false,
+  // );
+  const isAlreadySignedIn =
+    window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ?? false;
   console.log(`is networkAvailable: ${networkAvailable}`);
   //little helper functions for adding/removing eventListeners
   const setOnline = () => setNetworkAvailable(true);
@@ -24,7 +27,7 @@ function Landing() {
       window.removeEventListener('online', setOnline);
       window.removeEventListener('offline', setOffline);
     };
-  }, [navigate]);
+  }, [navigate, isAlreadySignedIn]);
 
   return (
     <div className="app-layout">
@@ -57,7 +60,7 @@ function Landing() {
         </h2>
         <p>
           I should mention that it's pronounced S-notify btw, it's not anything
-          with being bunged up :|)
+          to do with being bunged up :|)
         </p>
         <div className="demo-section">
           <img src="./adding_a_note_snotify.jpg" />
