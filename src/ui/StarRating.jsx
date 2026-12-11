@@ -15,7 +15,7 @@ import PropTypes from 'prop-types';
 
 const starContainerStyling = {
   display: 'flex',
-  //gap: '2px',
+  gap: '2px',
 };
 
 //This is a bit old fashioned and it might be worth looking into typescript but,
@@ -26,6 +26,7 @@ StarRating.propTypes = {
   maxRating: PropTypes.number.isRequired,
   currentRating: PropTypes.number,
   color: PropTypes.string,
+  fillColour: PropTypes.string,
   size: PropTypes.number,
   onSetRating: PropTypes.func,
 };
@@ -35,6 +36,7 @@ export default function StarRating({
   maxRating,
   currentRating = 0,
   colour = '#000',
+  fillColour = '#1db954',
   size = 16,
   onSetRating,
 }) {
@@ -44,10 +46,22 @@ export default function StarRating({
   const [hoverRating, setHoverRating] = useState(0);
   //styling in here now because we've opened them up to the 'api'
   const containerStyling = {
-    display: 'flex',
+    display: 'inline-flex',
     alignItems: 'center',
-    gap: '16px',
+    gap: '5px',
     color: colour,
+    lineHeight: 0.8,
+  };
+
+  const buttonStyling = {
+    background: 'none',
+    border: 'none',
+    padding: 0,
+    font: 'inherit',
+    color: '#e80606',
+    cursor: 'pointer',
+    textAlign: 'left',
+    lineHeight: 'inherit',
   };
 
   //as we are opening this up as part of the API let's make it a standalone function
@@ -60,7 +74,15 @@ export default function StarRating({
   return (
     <div style={containerStyling}>
       {/* Using .from() which takes an object and a function as parameters */}
+
       <div style={starContainerStyling}>
+        <button
+          type="button"
+          style={buttonStyling}
+          onClick={() => handleSetRating(0)}
+        >
+          X
+        </button>
         {Array.from({ length: maxRating }, (acc, i) => (
           <Star
             colour={colour}
@@ -73,7 +95,7 @@ export default function StarRating({
           />
         ))}
       </div>
-      <p>{hoverRating || rating || ' '}</p>
+      <p>{hoverRating || rating || '0'}</p>
     </div>
   );
 }
@@ -85,6 +107,7 @@ function Star({
   full,
   size = 16,
   colour = '#000',
+  fillColour = '#1db954',
 }) {
   //For the stars the course provides an svg component which simply needs styling
   const starStyle = {
@@ -92,14 +115,15 @@ function Star({
     height: size,
     cursor: 'pointer',
     display: 'block',
+    verticalAlign: 'center',
     //color: colour,
   };
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      fill={full ? colour : 'none'}
-      viewBox="0 0 24 24"
-      stroke={full ? 'none' : colour}
+      fill={full ? fillColour : 'none'}
+      viewBox="1.5 0 21 21"
+      stroke={full ? fillColour : colour}
       style={starStyle}
       onClick={onRating}
       onMouseEnter={onHoverIn}
@@ -108,7 +132,7 @@ function Star({
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="{2}"
+        strokeWidth={2}
         d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
       />
     </svg>

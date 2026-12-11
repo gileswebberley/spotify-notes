@@ -32,7 +32,7 @@ const TrackItem = forwardRef(({ item }, ref) => {
             <br />
             <StarRating
               maxRating={10}
-              currentRating={5}
+              currentRating={0}
               colour="#dddddd"
               size={10}
             />
