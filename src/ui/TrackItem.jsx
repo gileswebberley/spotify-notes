@@ -7,6 +7,7 @@ import { useNoteUIContext } from '../contexts/NoteUIContext';
 import NotesRow from './NotesRow';
 import { useUser } from '../query-hooks/useUser';
 import { forwardRef } from 'react';
+import StarRating from './StarRating';
 
 //forwardRef for use with useIntersection for infinite scroll behaviour
 const TrackItem = forwardRef(({ item }, ref) => {
@@ -28,6 +29,13 @@ const TrackItem = forwardRef(({ item }, ref) => {
             <span className="track-name-font">{name}</span>
             <br />
             {artistString}
+            <br />
+            <StarRating
+              maxRating={10}
+              currentRating={5}
+              colour="#dddddd"
+              size={10}
+            />
           </div>
         </div>
         <div className="col-album">
