@@ -38,6 +38,8 @@ const TrackItem = forwardRef(({ item }, ref) => {
               colour="#dddddd"
               size={10}
               onSetRating={handleSaveRating}
+              // onShowRating={setShowRating}
+              // isShowRating={showRating}
             />
           </div>
         </div>

@@ -42,11 +42,16 @@ export default function StarRating({
 }) {
   //state for the star click functionality
   const [rating, setRating] = useState(currentRating ?? 0);
+  //   console.log(`RATING IS ${rating}`);
+  const [showRating, setShowRating] = useState(true);
+  //   console.log(`SHOW RATING IS ${showRating}`);
   //state for the star mouse over functionality
   const [hoverRating, setHoverRating] = useState(0);
 
   useEffect(() => {
-    setRating(currentRating ?? 0);
+    const actual = currentRating ?? 0;
+    setRating(actual);
+    actual > 0 ? setShowRating(true) : setShowRating(false);
   }, [currentRating]);
   //styling in here now because we've opened them up to the 'api'
   const containerStyling = {
@@ -70,7 +75,13 @@ export default function StarRating({
 
   //as we are opening this up as part of the API let's make it a standalone function
   function handleSetRating(rating) {
+    if (rating === 'on') {
+      setShowRating(true);
+      return;
+    }
     setRating(rating);
+    // hide if 0
+    if (rating === 0) setShowRating(false);
     //check whether a callback function has been supplied and call it if so
     if (onSetRating != null) onSetRating(rating);
   }
@@ -83,21 +94,25 @@ export default function StarRating({
         <button
           type="button"
           style={buttonStyling}
-          onClick={() => handleSetRating(0)}
+          onClick={() =>
+            showRating ? handleSetRating(0) : handleSetRating('on')
+          }
         >
-          X
+          {showRating ? 'X' : '⇒'}
         </button>
-        {Array.from({ length: maxRating }, (acc, i) => (
-          <Star
-            colour={colour}
-            size={`${size}px`}
-            key={i + 1}
-            onRating={() => handleSetRating(i + 1)}
-            onHoverIn={() => setHoverRating(i + 1)}
-            onHoverOut={() => setHoverRating(0)}
-            full={hoverRating ? hoverRating >= i + 1 : rating >= i + 1}
-          />
-        ))}
+        {showRating &&
+          Array.from({ length: maxRating }, (acc, i) => (
+            <Star
+              colour={colour}
+              fillColour={fillColour}
+              size={`${size}px`}
+              key={i + 1}
+              onRating={() => handleSetRating(i + 1)}
+              onHoverIn={() => setHoverRating(i + 1)}
+              onHoverOut={() => setHoverRating(0)}
+              full={hoverRating ? hoverRating >= i + 1 : rating >= i + 1}
+            />
+          ))}
       </div>
       <p>{hoverRating || rating || '0'}</p>
     </div>

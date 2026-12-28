@@ -8,6 +8,7 @@ const RatingContext = createContext(null);
 function RatingContextProvider({ children, trackId }) {
   const { isLoadingUser, getUserId } = useUserContext();
   const [isAddingOrDeleting, setIsAddingOrDeleting] = useState(false);
+  // const [showRating, setShowRating] = useState(true);
   // let userId = null;
   const currentUserId = !isLoadingUser ? getUserId() : null;
   //useLiveQuery is a hook provided by dexie-react-hooks which allows us to run a Dexie query and have the component re-render when the result changes
@@ -53,6 +54,8 @@ function RatingContextProvider({ children, trackId }) {
       value={{
         isAddingOrDeleting,
         setIsAddingOrDeleting,
+        // setShowRating,
+        // showRating,
         isLoadingUser,
         getUserId,
         rating,
